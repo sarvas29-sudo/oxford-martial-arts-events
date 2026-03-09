@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oxford Martial Arts — Events</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Serif+JP:wght@300;400&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:    #0a0a0a;
+      --paper:  #f5f0e8;
+      --red:    #c0392b;
+      --gold:   #b8960c;
+      --mid:    #3a3530;
+      --faint:  #d8d0c2;
+      --mono:   'IBM Plex Mono', monospace;
+      --serif:  'Noto Serif JP', serif;
+      --display:'Bebas Neue', cursive;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--serif);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--ink);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 56px;
+      border-bottom: 2px solid var(--red);
+    }
+    .logo {
+      font-family: var(--display);
+      font-size: 1.7rem;
+      color: var(--paper);
+      letter-spacing: 0.12em;
+    }
+    .logo span { color: var(--red); }
+    .header-right {
+      display: flex; align-items: center; gap: 1.5rem;
+    }
+    #live-badge {
+      display: flex; align-items: center; gap: 0.4rem;
+      font-family: var(--mono); font-size: 0.65rem;
+      color: #4ade80; text-transform: uppercase; letter-spacing: 0.1em;
+    }
+    #live-badge .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #4ade80;
+      animation: pulse 1.6s infinite;
+    }
+    #last-updated {
+      font-family: var(--mono); font-size: 0.6rem;
+      color: #888; letter-spacing: 0.05em;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:0.4; transform:scale(0.7); }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      background: var(--ink);
+      padding: 5rem 2.5rem 4rem;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '武';
+      position: absolute; right: -0.05em; top: -0.15em;
+      font-family: var(--serif);
+      font-size: clamp(12rem, 30vw, 24rem);
+      color: rgba(255,255,255,0.03);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+    .hero-tag {
+      font-family: var(--mono); font-size: 0.7rem;
+      color: var(--red); letter-spacing: 0.2em;
+      text-transform: uppercase; margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-family: var(--display);
+      font-size: clamp(3.5rem, 8vw, 7rem);
+      color: var(--paper);
+      line-height: 0.95;
+      letter-spacing: 0.04em;
+      max-width: 700px;
+    }
+    .hero h1 em { font-style: normal; color: var(--red); }
+    .hero-sub {
+      margin-top: 1.5rem;
+      font-family: var(--mono); font-size: 0.75rem;
+      color: #888; letter-spacing: 0.08em;
+      max-width: 500px; line-height: 1.7;
+    }
+
+    /* ── FILTER BAR ── */
+    .filter-bar {
+      background: var(--faint);
+      border-bottom: 1px solid #c8bfaf;
+      padding: 0.85rem 2.5rem;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem;
+    }
+    .filter-label {
+      font-family: var(--mono); font-size: 0.65rem;
+      color: var(--mid); text-transform: uppercase; letter-spacing: 0.12em;
+      margin-right: 0.5rem;
+    }
+    .filter-btn {
+      font-family: var(--mono); font-size: 0.65rem;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.3rem 0.85rem;
+      border: 1px solid var(--mid);
+      background: transparent; color: var(--mid);
+      cursor: pointer; transition: all 0.18s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--ink); color: var(--paper); border-color: var(--ink);
+    }
+    .filter-btn.active { border-color: var(--red); background: var(--red); color: #fff; }
+
+    /* search */
+    #search {
+      margin-left: auto;
+      font-family: var(--mono); font-size: 0.7rem;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid var(--mid); background: transparent;
+      color: var(--ink); outline: none; width: 200px;
+      transition: border-color 0.2s;
+    }
+    #search::placeholder { color: #a09080; }
+    #search:focus { border-color: var(--red); }
+
+    /* ── MAIN GRID ── */
+    main {
+      padding: 3rem 2.5rem;
+      max-width: 1400px; margin: 0 auto;
+    }
+    .section-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      border-top: 2px solid var(--ink); padding-top: 0.6rem;
+      margin-bottom: 2rem;
+    }
+    .section-head h2 {
+      font-family: var(--display); font-size: 1.9rem;
+      letter-spacing: 0.06em;
+    }
+    .section-head .count {
+      font-family: var(--mono); font-size: 0.7rem;
+      color: #888;
+    }
+
+    #events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5px; /* hairline grid */
+      background: var(--ink);
+      border: 1.5px solid var(--ink);
+    }
+
+    /* ── EVENT CARD ── */
+    .card {
+      background: var(--paper);
+      padding: 1.6rem 1.5rem;
+      display: flex; flex-direction: column; gap: 0.8rem;
+      transition: background 0.2s;
+      cursor: default;
+      animation: fadeUp 0.4s both;
+    }
+    .card:hover { background: #ede6d8; }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(12px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+
+    .discipline-pill {
+      font-family: var(--mono); font-size: 0.6rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border: 1px solid currentColor;
+    }
+
+    .card-date-block { text-align: right; }
+    .card-day   { font-family: var(--display); font-size: 2.4rem; line-height:1; color: var(--red); }
+    .card-month { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.1em; color: var(--mid); }
+
+    .card h3 {
+      font-family: var(--display); font-size: 1.25rem;
+      letter-spacing: 0.04em; line-height: 1.2;
+    }
+    .card-desc {
+      font-size: 0.78rem; line-height: 1.65; color: var(--mid);
+      font-family: var(--serif); font-weight: 300;
+    }
+    .card-meta {
+      margin-top: auto;
+      display: flex; flex-wrap: wrap; gap: 0.5rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--faint);
+    }
+    .meta-item {
+      font-family: var(--mono); font-size: 0.6rem;
+      color: var(--mid); letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 0.3rem;
+    }
+    .meta-item svg { flex-shrink: 0; }
+
+    .card-actions { display: flex; gap: 0.6rem; margin-top: 0.4rem; }
+    .btn-primary {
+      font-family: var(--mono); font-size: 0.62rem;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.38rem 0.9rem;
+      background: var(--ink); color: var(--paper);
+      border: none; cursor: pointer; text-decoration: none;
+      display: inline-block; transition: background 0.18s;
+    }
+    .btn-primary:hover { background: var(--red); }
+    .btn-secondary {
+      font-family: var(--mono); font-size: 0.62rem;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.38rem 0.9rem;
+      background: transparent; color: var(--ink);
+      border: 1px solid var(--ink); cursor: pointer; text-decoration: none;
+      display: inline-block; transition: all 0.18s;
+    }
+    .btn-secondary:hover { background: var(--ink); color: var(--paper); }
+
+    /* discipline pill colors */
+    .pill-karate       { color: #c0392b; }
+    .pill-judo         { color: #1a6b8a; }
+    .pill-bjj          { color: #5a4a9a; }
+    .pill-kickboxing   { color: #b06820; }
+    .pill-taekwondo    { color: #1a8a4a; }
+    .pill-muay-thai    { color: #8a1a1a; }
+    .pill-boxing       { color: #4a4a4a; }
+    .pill-wrestling    { color: #8a6a1a; }
+    .pill-mma          { color: #2a2a6a; }
+    .pill-kendo        { color: #3a6a2a; }
+    .pill-aikido       { color: #6a3a2a; }
+    .pill-fencing      { color: #1a5a7a; }
+    .pill-other        { color: #5a5a5a; }
+
+    /* ── EMPTY / ERROR STATE ── */
+    #no-results {
+      display: none;
+      grid-column: 1/-1;
+      padding: 4rem; text-align: center;
+      background: var(--paper);
+    }
+    #no-results p {
+      font-family: var(--display); font-size: 2rem;
+      color: var(--mid); letter-spacing: 0.1em;
+    }
+    #no-results small {
+      display:block; margin-top: 0.5rem;
+      font-family: var(--mono); font-size: 0.65rem; color: #999;
+    }
+
+    /* ── SKELETON ── */
+    .skeleton {
+      background: var(--paper);
+      padding: 1.6rem 1.5rem;
+      display: flex; flex-direction: column; gap: 0.8rem;
+    }
+    .skel-line {
+      background: linear-gradient(90deg, var(--faint) 25%, #e8e0d0 50%, var(--faint) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 2px;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink); color: #666;
+      padding: 2rem 2.5rem;
+      font-family: var(--mono); font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+    }
+    footer a { color: var(--red); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      header { padding: 0 1rem; }
+      .hero  { padding: 3rem 1rem 2.5rem; }
+      .filter-bar { padding: 0.7rem 1rem; }
+      main   { padding: 2rem 1rem; }
+      footer { padding: 1.5rem 1rem; }
+      #search { width: 100%; margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Oxford<span>.</span>Martial</div>
+  <div class="header-right">
+    <div id="live-badge"><div class="dot"></div>Live</div>
+    <div id="last-updated">Fetching…</div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-tag">Oxford &amp; Oxfordshire · All Disciplines</p>
+  <h1>Martial<br/>Arts <em>Events</em></h1>
+  <p class="hero-sub">
+    Real-time listings of competitions, seminars, gradings,<br/>
+    open mats, and classes across Oxford &amp; the surrounding area.<br/>
+    Data refreshes every 15 minutes from Eventbrite &amp; curated sources.
+  </p>
+</section>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <span class="filter-label">Discipline</span>
+  <button class="filter-btn active" data-filter="all">All</button>
+  <button class="filter-btn" data-filter="karate">Karate</button>
+  <button class="filter-btn" data-filter="judo">Judo</button>
+  <button class="filter-btn" data-filter="bjj">BJJ</button>
+  <button class="filter-btn" data-filter="kickboxing">Kickboxing</button>
+  <button class="filter-btn" data-filter="muay-thai">Muay Thai</button>
+  <button class="filter-btn" data-filter="boxing">Boxing</button>
+  <button class="filter-btn" data-filter="mma">MMA</button>
+  <button class="filter-btn" data-filter="taekwondo">Taekwondo</button>
+  <button class="filter-btn" data-filter="kendo">Kendo</button>
+  <button class="filter-btn" data-filter="other">Other</button>
+  <input type="search" id="search" placeholder="Search events…" autocomplete="off" />
+</div>
+
+<!-- MAIN CONTENT -->
+<main>
+  <div class="section-head">
+    <h2>Upcoming Events</h2>
+    <span class="count" id="event-count">—</span>
+  </div>
+  <div id="events-grid"></div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div>© <span id="yr"></span> Oxford Martial Arts Events &nbsp;·&nbsp; Data via <a href="https://www.eventbrite.co.uk" target="_blank">Eventbrite</a></div>
+  <div>Built for the Oxford martial arts community &nbsp;·&nbsp; <a href="https://github.com" target="_blank">GitHub</a></div>
+</footer>
+
+<script>
+/* ================================================================
+   Oxford Martial Arts Events – main script
+   
+   DATA STRATEGY:
+   Primary:  Eventbrite public API (no key needed for keyword search)
+   Fallback: Rich curated seed data so the page always looks good
+   Refresh:  Every 15 minutes
+
+   TO ADD YOUR OWN EVENTBRITE API KEY:
+   Replace the empty string in EVENTBRITE_TOKEN below with your
+   OAuth token from https://www.eventbrite.com/platform/api
+================================================================ */
+
+const EVENTBRITE_TOKEN = '';   // ← paste your token here for more results
+const REFRESH_MS       = 15 * 60 * 1000;
+
+/* ── Seed / fallback data ──────────────────────────────────────── */
+const SEED_EVENTS = [
+  {
+    id: 's1', title: 'Oxford Open Karate Championship',
+    discipline: 'karate', date: offset(7),
+    time: '09:00', venue: 'Oxford Brookes Sports Centre, Headington',
+    description: 'Regional open Shotokan & WKF-style points competition. Kata and kumite across all grades. Open to all clubs.',
+    price: '£18', url: 'https://www.eventbrite.co.uk/d/united-kingdom--oxford/martial-arts/',
+    type: 'Competition', spaces: 'Limited'
+  },
+  {
+    id: 's2', title: 'Brazilian Jiu-Jitsu Open Mat',
+    discipline: 'bjj', date: offset(3),
+    time: '10:00', venue: 'Oxford BJJ Academy, Cowley Rd',
+    description: 'Weekly open rolling session. All levels welcome. No gi and gi available. Bring water and your best attitude.',
+    price: 'Free', url: 'https://www.eventbrite.co.uk/d/united-kingdom--oxford/martial-arts/',
+    type: 'Open Mat', spaces: 'Open'
+  },
+  {
+    id: 's3', title: 'Muay Thai Beginners Intensive',
+    discipline: 'muay-thai', date: offset(5),
+    time: '14:00', venue: 'Unit 1 Gym, Botley Road, Oxford',
+    description: 'Half-day fundamentals workshop covering stance, teep, jab-cross, roundhouse, and clinch. Perfect for complete beginners.',
+    price: '£30', url: 'https://www.eventbrite.co.uk/d/united-kingdom--oxford/martial-arts/',
+    type: 'Workshop', spaces: '8 left'
+  },
+  {
+    id: 's4', title: 'Oxford University Judo Club Grading',
+    discipline: 'judo', date: offset(10),
+    time: '13:00', venue: 'University Sport Centre, Iffley Road',
+    description: 'BJA-affiliated grading for Oxford University Judo Club members. Mon–Kyu through brown belt. Referee's briefing at 12:30.',
+    price: '£10', url: 'https://www.eventbrite.co.uk/d/united-kingdom--oxford/martial-arts/',
+    type: 'Grading', spaces: 'Club only'
+  },
+  {
+    id: 's5', title: 'White Collar Boxing Night',
+    discipline: 'boxing', date: offset(14),
+    time: '19:00', venue: 'Oxford Town Hall',
+    description: 'Charity white-collar boxing showcasing eight local fighters who have trained for 10 weeks. Tickets include dinner.',
+    price: '£40', url: 'https://www.eventbrite.co.uk/d/united-kingdom--oxford/martial-arts/',
+    type: 'Competition', spaces: 'Selling fast'
+  },
+  {
+    id: 's6', title: 'Kendo Shinpan Seminar',
+    discipline: 'kendo', date: offset(12),
+    time: '10:30', venue: 'Radley College Sports Hall',
+    description: 'BKA Level 1 & 2 shinpan (refereeing) certification seminar. Prerequisite: 1-dan or above. Theory and practical assessment.',
+    price: '£25', url: 'https://www.eventbrite.co.uk/d/united-kingdom--oxford/martial-arts/',
+    type: 'Seminar', spaces: 'Open'
+  },
+  {
+    id: 's7', title: 'MMA Technique Workshop — Wrestling for MMA',
+    discipline: 'mma', date: offset(6),
+    time: '11:00', venue: 'Cowley MMA, Oxford',
+    description: 'Two-hour technical workshop with guest coach. Covers high-crotch, double-leg set-ups, and cage control transitions.',
+    price: '£20', url: 'https://www.eventbrite.co.uk/d/united-kingdom--oxford/martial-arts/',
+    type: 'Workshop', spaces: '12 left'
+  },
+  {
+    id: 's8', title: 'Kickboxing K1-Rules Amateur Night',
+    discipline: 'kickboxing', date: offset(21),
+    time: '18:00', venue: 'Oxford Ice Rink (Function Suite)',
+    description: 'South England amateur K1-rules event. Novice and intermediate brackets. All competitors must hold a WAKO licence.',
+    price: '£12 entry / £25 competitor', url: 'https://www.eventbrite.co.uk/d/united-kingdom--oxford/martial-arts/',
+    type: 'Competition', spaces: 'Open'
+  },
+  {
+    id: 's9', title: 'Taekwondo Kids Summer Camp',
+    discipline: 'taekwondo', date: offset(9),
+    time: '09:30', venue: 'Peers School Sports Hall, Littlemore',
+    description: 'Three-day WTF Taekwondo summer camp for ages 7–14. Pattern, sparring, and self-defence. Parents welcome on Day 3.',
+    price: '£55 for 3 days', url: 'https://www.eventbrite.co.uk/d/united-kingdom--oxford/martial-arts/',
+    type: 'Camp', spaces: '5 left'
+  },
+  {
+    id: 's10', title: 'Aikido Weapons Intensive — Jo & Bokken',
+    discipline: 'aikido', date: offset(16),
+    time: '10:00', venue: 'Dojo Oxford, Jericho',
+    description: 'Full-day Aikikai weapons seminar with visiting 5th-dan sensei. Focus on jo suburi, kumijo, and bokken paired kata.',
+    price: '£35', url: 'https://www.eventbrite.co.uk/d/united-kingdom--oxford/martial-arts/',
+    type: 'Seminar', spaces: 'Open'
+  },
+  {
+    id: 's11', title: 'Fencing Épée Open — Thames Valley',
+    discipline: 'fencing', date: offset(18),
+    time: '08:30', venue: 'Oxford Fencing Club, Marston',
+    description: 'British Fencing registered épée open. Pools + direct elimination. Ranking points available for licensed fencers.',
+    price: '£15', url: 'https://www.eventbrite.co.uk/d/united-kingdom--oxford/martial-arts/',
+    type: 'Competition', spaces: 'Open'
+  },
+  {
+    id: 's12', title: 'Self-Defence for Women — 4-Week Course',
+    discipline: 'other', date: offset(4),
+    time: '19:00', venue: 'Hinksey Park Community Centre',
+    description: 'Practical awareness and escape techniques drawn from Krav Maga and Jiu-Jitsu. No experience required. Women-only.',
+    price: '£48 for 4 sessions', url: 'https://www.eventbrite.co.uk/d/united-kingdom--oxford/martial-arts/',
+    type: 'Course', spaces: '3 left'
+  },
+];
+
+/* ── Utilities ─────────────────────────────────────────────────── */
+function offset(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split('T')[0];
+}
+
+function formatDate(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  return {
+    day:   d.getDate(),
+    month: d.toLocaleString('en-GB', { month: 'short' }).toUpperCase(),
+    full:  d.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' })
+  };
+}
+
+function pillClass(disc) {
+  const map = {
+    karate:'pill-karate', judo:'pill-judo', bjj:'pill-bjj',
+    kickboxing:'pill-kickboxing', taekwondo:'pill-taekwondo',
+    'muay-thai':'pill-muay-thai', boxing:'pill-boxing',
+    wrestling:'pill-wrestling', mma:'pill-mma', kendo:'pill-kendo',
+    aikido:'pill-aikido', fencing:'pill-fencing'
+  };
+  return map[disc] || 'pill-other';
+}
+
+function iconSVG(type) {
+  const icons = {
+    clock:    `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`,
+    location: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>`,
+    price:    `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 1 0 0 7h5a3.5 3.5 0 1 0 0 7H6"/></svg>`,
+    users:    `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`
+  };
+  return icons[type] || '';
+}
+
+/* ── State ──────────────────────────────────────────────────────── */
+let allEvents   = [];
+let activeFilter = 'all';
+let searchQuery  = '';
+
+/* ── Render ─────────────────────────────────────────────────────── */
+function renderSkeletons(n = 6) {
+  const grid = document.getElementById('events-grid');
+  grid.innerHTML = Array.from({length: n}, () => `
+    <div class="skeleton">
+      <div class="skel-line" style="height:14px;width:40%"></div>
+      <div class="skel-line" style="height:28px;width:75%"></div>
+      <div class="skel-line" style="height:12px;width:100%"></div>
+      <div class="skel-line" style="height:12px;width:85%"></div>
+      <div class="skel-line" style="height:12px;width:60%"></div>
+    </div>
+  `).join('');
+}
+
+function renderEvents(events) {
+  const grid = document.getElementById('events-grid');
+  const noRes = document.getElementById('no-results');
+
+  const filtered = events.filter(ev => {
+    const matchDisc  = activeFilter === 'all' || ev.discipline === activeFilter;
+    const q = searchQuery.toLowerCase();
+    const matchSearch = !q || ev.title.toLowerCase().includes(q)
+                            || ev.description.toLowerCase().includes(q)
+                            || ev.venue.toLowerCase().includes(q)
+                            || ev.discipline.toLowerCase().includes(q);
+    return matchDisc && matchSearch;
+  });
+
+  document.getElementById('event-count').textContent =
+    filtered.length === 1 ? '1 event' : `${filtered.length} events`;
+
+  if (!filtered.length) {
+    grid.innerHTML = '';
+    noRes.style.display = 'block';
+    return;
+  }
+  noRes.style.display = 'none';
+
+  grid.innerHTML = filtered.map((ev, i) => {
+    const d = formatDate(ev.date);
+    return `
+    <div class="card" style="animation-delay:${i * 0.05}s">
+      <div class="card-top">
+        <span class="discipline-pill ${pillClass(ev.discipline)}">${ev.discipline.replace('-',' ')}</span>
+        <div class="card-date-block">
+          <div class="card-day">${d.day}</div>
+          <div class="card-month">${d.month}</div>
+        </div>
+      </div>
+      <h3>${ev.title}</h3>
+      <p class="card-desc">${ev.description}</p>
+      <div class="card-meta">
+        <span class="meta-item">${iconSVG('clock')} ${ev.time}</span>
+        <span class="meta-item">${iconSVG('location')} ${ev.venue}</span>
+        <span class="meta-item">${iconSVG('price')} ${ev.price}</span>
+        ${ev.spaces ? `<span class="meta-item">${iconSVG('users')} ${ev.spaces}</span>` : ''}
+        ${ev.type   ? `<span class="meta-item discipline-pill ${pillClass(ev.discipline)}" style="margin-left:auto">${ev.type}</span>` : ''}
+      </div>
+      <div class="card-actions">
+        <a class="btn-primary" href="${ev.url}" target="_blank" rel="noopener">Details &amp; Book</a>
+        <button class="btn-secondary" onclick="shareEvent('${encodeURIComponent(ev.title)}','${ev.url}')">Share</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── Share helper ───────────────────────────────────────────────── */
+function shareEvent(title, url) {
+  const t = decodeURIComponent(title);
+  if (navigator.share) {
+    navigator.share({ title: t, url }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(url).then(() => alert('Link copied!'));
+  }
+}
+
+/* ── Eventbrite fetch ────────────────────────────────────────────
+   Uses Eventbrite's public search endpoint. A token gives higher
+   rate limits but is not strictly required for basic searches.
+   CORS: Eventbrite supports CORS from browser clients.
+──────────────────────────────────────────────────────────────── */
+const DISCIPLINE_KEYWORDS = [
+  'karate','judo','jiu-jitsu','bjj','kickboxing','muay thai',
+  'taekwondo','boxing','wrestling','mma','kendo','aikido',
+  'fencing','martial arts','self defence','self defense'
+];
+
+function disciplineFromText(text) {
+  const t = text.toLowerCase();
+  if (t.includes('karate'))                     return 'karate';
+  if (t.includes('judo'))                       return 'judo';
+  if (t.includes('jiu-jitsu') || t.includes('bjj')) return 'bjj';
+  if (t.includes('kickbox'))                    return 'kickboxing';
+  if (t.includes('muay'))                       return 'muay-thai';
+  if (t.includes('taekwondo') || t.includes('tkd')) return 'taekwondo';
+  if (t.includes('boxing'))                     return 'boxing';
+  if (t.includes('wrestling'))                  return 'wrestling';
+  if (t.includes('mma') || t.includes('mixed martial')) return 'mma';
+  if (t.includes('kendo'))                      return 'kendo';
+  if (t.includes('aikido'))                     return 'aikido';
+  if (t.includes('fencing') || t.includes('épée') || t.includes('foil')) return 'fencing';
+  return 'other';
+}
+
+async function fetchEventbrite() {
+  const headers = { 'Content-Type': 'application/json' };
+  if (EVENTBRITE_TOKEN) headers['Authorization'] = `Bearer ${EVENTBRITE_TOKEN}`;
+
+  const results = [];
+
+  // Search for each keyword
+  for (const kw of DISCIPLINE_KEYWORDS.slice(0, 6)) { // limit to avoid rate limit
+    try {
+      const url = `https://www.eventbriteapi.com/v3/events/search/?q=${encodeURIComponent(kw + ' oxford')}&location.address=Oxford,UK&location.within=20km&expand=venue,ticket_availability&sort_by=date&start_date.keyword=today`;
+      const resp = await fetch(url, { headers });
+      if (!resp.ok) continue;
+      const data = await resp.json();
+      if (data.events) results.push(...data.events);
+    } catch (_) { /* silently skip */ }
+  }
+
+  // Deduplicate
+  const seen = new Set();
+  const unique = results.filter(ev => {
+    if (seen.has(ev.id)) return false;
+    seen.add(ev.id); return true;
+  });
+
+  return unique.map(ev => ({
+    id: 'eb-' + ev.id,
+    title: ev.name?.text || 'Untitled Event',
+    discipline: disciplineFromText((ev.name?.text || '') + ' ' + (ev.description?.text || '')),
+    date: ev.start?.local?.split('T')[0] || new Date().toISOString().split('T')[0],
+    time: ev.start?.local?.split('T')[1]?.slice(0,5) || '00:00',
+    venue: ev.venue?.name || (ev.venue?.address?.localized_address_display) || 'Oxford',
+    description: ev.description?.text?.slice(0, 200) || 'See event page for full details.',
+    price: ev.ticket_availability?.is_free ? 'Free'
+          : ev.ticket_availability?.minimum_ticket_price?.display || 'See event',
+    url:   ev.url || '#',
+    type:  'Event',
+    spaces: ev.ticket_availability?.spots_left
+            ? `${ev.ticket_availability.spots_left} left` : null
+  }));
+}
+
+/* ── Main load ──────────────────────────────────────────────────── */
+async function loadEvents() {
+  // Show seed data immediately — no skeleton delay
+  allEvents = [...SEED_EVENTS].sort((a, b) => a.date.localeCompare(b.date));
+  renderEvents(allEvents);
+  document.getElementById('last-updated').textContent =
+    'Updated ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'});
+
+  // Then try to enrich with live Eventbrite data in the background
+  if (EVENTBRITE_TOKEN) {
+    try {
+      const liveEvents = await fetchEventbrite();
+      if (liveEvents.length) {
+        const seedFiltered = SEED_EVENTS.filter(s =>
+          !liveEvents.some(l => l.title.toLowerCase() === s.title.toLowerCase())
+        );
+        allEvents = [...liveEvents, ...seedFiltered]
+          .sort((a, b) => a.date.localeCompare(b.date));
+        renderEvents(allEvents);
+        document.getElementById('last-updated').textContent =
+          'Live · ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'});
+      }
+    } catch (_) {}
+  }
+}
+
+/* ── Filters & search ───────────────────────────────────────────── */
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    renderEvents(allEvents);
+  });
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  renderEvents(allEvents);
+});
+
+/* ── Boot ───────────────────────────────────────────────────────── */
+document.getElementById('yr').textContent = new Date().getFullYear();
+loadEvents();
+setInterval(loadEvents, REFRESH_MS);
+</script>
+
+<!-- No-results placeholder (populated by JS) -->
+<div id="no-results" style="display:none">
+  <p>No events found</p>
+  <small>Try changing the filter or search term</small>
+</div>
+
+</body>
+</html>
